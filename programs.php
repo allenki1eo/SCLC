@@ -2,7 +2,22 @@
 $currentPage = 'programs';
 $pageTitle = 'Academic Programs';
 $pageDescription = 'Explore our diverse academic programs in Theology, Education, Business, Technology, and Community Development at SCLC.';
+require_once 'config/database.php';
 include 'includes/header.php';
+
+// Fetch departments with their programs
+$departments = db()->query("SELECT * FROM departments WHERE is_active=1 ORDER BY sort_order ASC, name ASC")->fetchAll();
+$programs = db()->query("SELECT p.*, d.name as department_name FROM programs p LEFT JOIN departments d ON p.department_id=d.id WHERE p.is_active=1 ORDER BY d.sort_order ASC, p.name ASC")->fetchAll();
+
+// Group programs by department
+$programsByDept = [];
+foreach ($programs as $p) {
+    $programsByDept[$p['department_id']][] = $p;
+}
+
+$deptColors = ['bg-primary/10 text-primary', 'bg-accent/10 text-accent', 'bg-green-50 text-green-600', 'bg-blue-50 text-blue-600', 'bg-purple-50 text-purple-600', 'bg-red-50 text-red-600'];
+$iconColors = ['text-primary/30 group-hover:text-primary/50', 'text-accent/30 group-hover:text-accent/50', 'text-green-300 group-hover:text-green-400', 'text-blue-300 group-hover:text-blue-400', 'text-purple-300 group-hover:text-purple-400', 'text-red-300 group-hover:text-red-400'];
+$bgColors = ['bg-primary/10', 'bg-accent/10', 'bg-green-50', 'bg-blue-50', 'bg-purple-50', 'bg-red-50'];
 ?>
 
     <!-- Page Banner -->
@@ -30,93 +45,35 @@ include 'includes/header.php';
                 <p class="text-gray-600">Each program is designed to integrate academic rigor with the Lutheran confessional tradition.</p>
             </div>
 
+            <?php if (!empty($departments)): ?>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Theology -->
-                <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition group" data-aos="fade-up">
-                    <div class="h-48 bg-primary/10 flex items-center justify-center">
-                        <i class="fas fa-cross text-6xl text-primary/30 group-hover:text-primary/50 transition"></i>
+                <?php foreach ($departments as $i => $dept): ?>
+                <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition group" data-aos="fade-up" data-aos-delay="<?php echo ($i % 3) * 100; ?>">
+                    <div class="h-48 <?php echo $bgColors[$i % count($bgColors)]; ?> flex items-center justify-center">
+                        <i class="<?php echo htmlspecialchars($dept['icon'] ?? 'fas fa-book'); ?> text-6xl <?php echo $iconColors[$i % count($iconColors)]; ?> transition"></i>
                     </div>
                     <div class="p-6">
-                        <h3 class="text-xl font-heading font-bold text-secondary mb-2">Theology & Religious Studies</h3>
-                        <p class="text-gray-600 text-sm mb-4">Prepare for pastoral ministry, Christian education, evangelism, and theological scholarship.</p>
+                        <h3 class="text-xl font-heading font-bold text-secondary mb-2"><?php echo htmlspecialchars($dept['name']); ?></h3>
+                        <p class="text-gray-600 text-sm mb-4"><?php echo htmlspecialchars(truncateText($dept['description'] ?? '', 100)); ?></p>
+                        <?php if (isset($programsByDept[$dept['id']])): ?>
                         <ul class="space-y-2 text-sm text-gray-600 mb-4">
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Diploma in Theology</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Pastoral Ministry</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Christian Education</li>
+                            <?php foreach (array_slice($programsByDept[$dept['id']], 0, 3) as $prog): ?>
+                            <li class="flex items-center gap-2">
+                                <i class="fas fa-check text-green-500 text-xs"></i>
+                                <a href="/program/<?php echo htmlspecialchars($prog['slug']); ?>" class="hover:text-primary transition"><?php echo htmlspecialchars($prog['name']); ?></a>
+                            </li>
+                            <?php endforeach; ?>
+                            <?php if (count($programsByDept[$dept['id']]) > 3): ?>
+                            <li class="text-primary text-xs font-semibold">+ <?php echo count($programsByDept[$dept['id']]) - 3; ?> more programs</li>
+                            <?php endif; ?>
                         </ul>
-                        <span class="text-primary font-semibold text-sm">Duration: 2-3 Years</span>
+                        <?php endif; ?>
+                        <span class="text-primary font-semibold text-sm">Duration: <?php echo htmlspecialchars($programsByDept[$dept['id']][0]['duration'] ?? '2-3 Years'); ?></span>
                     </div>
                 </div>
+                <?php endforeach; ?>
 
-                <!-- Education -->
-                <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition group" data-aos="fade-up" data-aos-delay="100">
-                    <div class="h-48 bg-accent/10 flex items-center justify-center">
-                        <i class="fas fa-chalkboard-teacher text-6xl text-accent/30 group-hover:text-accent/50 transition"></i>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-heading font-bold text-secondary mb-2">Education & Teaching</h3>
-                        <p class="text-gray-600 text-sm mb-4">Train to become an excellent teacher who shapes minds and hearts with integrity.</p>
-                        <ul class="space-y-2 text-sm text-gray-600 mb-4">
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Diploma in Education</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Early Childhood Ed.</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Special Needs Ed.</li>
-                        </ul>
-                        <span class="text-primary font-semibold text-sm">Duration: 2-3 Years</span>
-                    </div>
-                </div>
-
-                <!-- Business -->
-                <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition group" data-aos="fade-up" data-aos-delay="200">
-                    <div class="h-48 bg-green-50 flex items-center justify-center">
-                        <i class="fas fa-briefcase text-6xl text-green-300 group-hover:text-green-400 transition"></i>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-heading font-bold text-secondary mb-2">Business & Management</h3>
-                        <p class="text-gray-600 text-sm mb-4">Develop business skills grounded in ethical leadership and Christian stewardship.</p>
-                        <ul class="space-y-2 text-sm text-gray-600 mb-4">
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Diploma in Business Administration</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Accounting</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Entrepreneurship</li>
-                        </ul>
-                        <span class="text-primary font-semibold text-sm">Duration: 2-3 Years</span>
-                    </div>
-                </div>
-
-                <!-- IT -->
-                <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition group" data-aos="fade-up">
-                    <div class="h-48 bg-blue-50 flex items-center justify-center">
-                        <i class="fas fa-laptop-code text-6xl text-blue-300 group-hover:text-blue-400 transition"></i>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-heading font-bold text-secondary mb-2">Information Technology</h3>
-                        <p class="text-gray-600 text-sm mb-4">Master modern technology and digital skills for an ever-evolving world.</p>
-                        <ul class="space-y-2 text-sm text-gray-600 mb-4">
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Diploma in Information Technology</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Computer Science</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Data Management</li>
-                        </ul>
-                        <span class="text-primary font-semibold text-sm">Duration: 2-3 Years</span>
-                    </div>
-                </div>
-
-                <!-- Community Development -->
-                <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition group" data-aos="fade-up" data-aos-delay="100">
-                    <div class="h-48 bg-purple-50 flex items-center justify-center">
-                        <i class="fas fa-users text-6xl text-purple-300 group-hover:text-purple-400 transition"></i>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-heading font-bold text-secondary mb-2">Community Development</h3>
-                        <p class="text-gray-600 text-sm mb-4">Champion social transformation through community empowerment and sustainable solutions.</p>
-                        <ul class="space-y-2 text-sm text-gray-600 mb-4">
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Diploma in Community Development</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in Social Work</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Certificate in NGO Management</li>
-                        </ul>
-                        <span class="text-primary font-semibold text-sm">Duration: 2-3 Years</span>
-                    </div>
-                </div>
-
-                <!-- Short Courses -->
+                <!-- Short Courses Card -->
                 <div class="bg-primary rounded-2xl overflow-hidden shadow-lg group flex flex-col justify-center p-8" data-aos="fade-up" data-aos-delay="200">
                     <div class="w-16 h-16 bg-accent rounded-xl flex items-center justify-center mb-6">
                         <i class="fas fa-certificate text-2xl text-secondary"></i>
@@ -128,8 +85,47 @@ include 'includes/header.php';
                     </a>
                 </div>
             </div>
+            <?php else: ?>
+            <div class="text-center py-12 text-gray-400">
+                <i class="fas fa-graduation-cap text-4xl mb-4"></i>
+                <p>Programs will be listed soon. Stay tuned!</p>
+            </div>
+            <?php endif; ?>
         </div>
     </section>
+
+    <!-- All Programs Table -->
+    <?php if (!empty($programs)): ?>
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center max-w-2xl mx-auto mb-12" data-aos="fade-up">
+                <h2 class="text-3xl font-heading font-bold text-secondary mb-4">All Programs at a Glance</h2>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden" data-aos="fade-up">
+                <table class="w-full text-sm">
+                    <thead class="bg-primary text-white"><tr>
+                        <th class="text-left px-6 py-4 font-semibold">Program</th>
+                        <th class="text-left px-6 py-4 font-semibold hidden md:table-cell">Department</th>
+                        <th class="text-left px-6 py-4 font-semibold hidden md:table-cell">Level</th>
+                        <th class="text-left px-6 py-4 font-semibold hidden sm:table-cell">Duration</th>
+                        <th class="text-right px-6 py-4 font-semibold"></th>
+                    </tr></thead>
+                    <tbody class="divide-y">
+                    <?php foreach ($programs as $prog): ?>
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4"><p class="font-medium text-secondary"><?php echo htmlspecialchars($prog['name']); ?></p></td>
+                        <td class="px-6 py-4 text-gray-600 hidden md:table-cell"><?php echo htmlspecialchars($prog['department_name']); ?></td>
+                        <td class="px-6 py-4 hidden md:table-cell"><span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full"><?php echo htmlspecialchars(ucfirst($prog['level'] ?? '')); ?></span></td>
+                        <td class="px-6 py-4 text-gray-600 hidden sm:table-cell"><?php echo htmlspecialchars($prog['duration'] ?? ''); ?></td>
+                        <td class="px-6 py-4 text-right"><a href="/program/<?php echo htmlspecialchars($prog['slug']); ?>" class="text-primary font-semibold text-sm hover:underline">Details <i class="fas fa-arrow-right ml-1"></i></a></td>
+                    </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <?php endif; ?>
 
     <!-- CTA -->
     <section class="py-16 bg-primary">

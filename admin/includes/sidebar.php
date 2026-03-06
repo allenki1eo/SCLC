@@ -64,6 +64,16 @@
             <span>Staff & Faculty</span>
         </a>
 
+        <a href="/admin/pages/fees" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'fees' ? 'bg-primary text-white' : ''; ?>">
+            <i class="fas fa-money-bill-wave w-5 text-center"></i>
+            <span>Fee Structures</span>
+        </a>
+
+        <a href="/admin/pages/academic-calendar" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'academic-calendar' ? 'bg-primary text-white' : ''; ?>">
+            <i class="fas fa-calendar-check w-5 text-center"></i>
+            <span>Academic Calendar</span>
+        </a>
+
         <p class="text-xs text-gray-500 uppercase tracking-wider mt-5 mb-3 px-3">Admissions</p>
 
         <a href="/admin/pages/applications" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'applications' ? 'bg-primary text-white' : ''; ?>">
