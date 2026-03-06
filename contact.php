@@ -2,6 +2,29 @@
 $currentPage = 'contact';
 $pageTitle = 'Contact Us';
 $pageDescription = 'Get in touch with Shinyanga Confessional Lutheran College. Visit our campus, call us, or send us a message.';
+require_once 'config/database.php';
+
+$formSuccess = '';
+$formError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_contact'])) {
+    try {
+        $stmt = db()->prepare("INSERT INTO contact_messages (name, email, phone, subject, message, type, ip_address) VALUES (?,?,?,?,?,?,?)");
+        $stmt->execute([
+            sanitize($_POST['name']),
+            sanitize($_POST['email']),
+            sanitize($_POST['phone'] ?? ''),
+            sanitize($_POST['subject']),
+            sanitize($_POST['message']),
+            sanitize($_POST['type'] ?? 'general'),
+            $_SERVER['REMOTE_ADDR'] ?? '',
+        ]);
+        $formSuccess = 'Your message has been sent successfully! We will get back to you soon.';
+    } catch (Exception $e) {
+        $formError = 'An error occurred. Please try again.';
+    }
+}
+
 include 'includes/header.php';
 ?>
 
@@ -56,24 +79,37 @@ include 'includes/header.php';
                     <h2 class="text-3xl font-heading font-bold text-secondary mb-6">
                         Send Us a <span class="text-primary">Message</span>
                     </h2>
-                    <form class="space-y-5" id="contactForm">
+                    <?php if ($formSuccess): ?>
+                    <div class="bg-green-50 border border-green-200 text-green-700 px-6 py-4 rounded-xl mb-6"><i class="fas fa-check-circle mr-2"></i><?php echo $formSuccess; ?></div>
+                    <?php endif; ?>
+                    <?php if ($formError): ?>
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl mb-6"><i class="fas fa-exclamation-circle mr-2"></i><?php echo $formError; ?></div>
+                    <?php endif; ?>
+                    <form class="space-y-5" id="contactForm" method="POST" action="/contact">
+                        <input type="hidden" name="submit_contact" value="1">
                         <div class="grid md:grid-cols-2 gap-5">
                             <div>
                                 <label class="block text-sm font-semibold text-secondary mb-1">Your Name *</label>
-                                <input type="text" required class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="Full name">
+                                <input type="text" name="name" required class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="Full name">
                             </div>
                             <div>
                                 <label class="block text-sm font-semibold text-secondary mb-1">Email *</label>
-                                <input type="email" required class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="your@email.com">
+                                <input type="email" name="email" required class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="your@email.com">
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-semibold text-secondary mb-1">Phone</label>
+                                <input type="text" name="phone" class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="+255 XXX XXX XXX">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-secondary mb-1">Subject *</label>
+                                <input type="text" name="subject" required class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="What is this about?">
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-secondary mb-1">Subject *</label>
-                            <input type="text" required class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="What is this about?">
-                        </div>
-                        <div>
                             <label class="block text-sm font-semibold text-secondary mb-1">Message *</label>
-                            <textarea rows="5" required class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="Write your message here..."></textarea>
+                            <textarea name="message" rows="5" required class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="Write your message here..."></textarea>
                         </div>
                         <button type="submit" class="bg-primary hover:bg-primary-dark text-white px-8 py-3.5 rounded-lg font-bold transition">
                             <i class="fas fa-paper-plane mr-2"></i> Send Message

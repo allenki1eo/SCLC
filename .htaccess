@@ -1,6 +1,18 @@
 RewriteEngine On
 RewriteBase /
 
+# Custom error pages
+ErrorDocument 404 /404.php
+
+# News detail pages: /news/slug-here
+RewriteRule ^news/([a-zA-Z0-9\-]+)$ news-detail.php?slug=$1 [NC,L,QSA]
+
+# Program detail pages: /programs/slug-here
+RewriteRule ^programs/([a-zA-Z0-9\-]+)$ program-detail.php?slug=$1 [NC,L,QSA]
+
+# Events detail: /events/slug-here
+RewriteRule ^events/([a-zA-Z0-9\-]+)$ events.php?slug=$1 [NC,L,QSA]
+
 # Remove .php extension
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
@@ -10,12 +22,32 @@ RewriteRule ^([^\.]+)$ $1.php [NC,L]
 RewriteCond %{THE_REQUEST} /([^.]+)\.php [NC]
 RewriteRule ^ /%1 [NC,L,R=301]
 
+# Protect config and database files
+<FilesMatch "\.(sql|php\.bak|env)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to config directory from web
+RewriteRule ^config/ - [F,L]
+RewriteRule ^database/ - [F,L]
+
 # Cache static assets
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/jpeg "access plus 1 year"
     ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
     ExpiresByType image/svg+xml "access plus 1 year"
     ExpiresByType text/css "access plus 1 month"
     ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
 </IfModule>

@@ -2,6 +2,49 @@
 $currentPage = 'admission';
 $pageTitle = 'Admissions';
 $pageDescription = 'Apply to Shinyanga Confessional Lutheran College. Learn about requirements, fees, and the application process.';
+require_once 'config/database.php';
+
+$formSuccess = '';
+$formError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_application'])) {
+    try {
+        $appNumber = generateApplicationNumber();
+        $stmt = db()->prepare("INSERT INTO applications (application_number, program_id, first_name, middle_name, last_name, email, phone, gender, date_of_birth, education_level, school_name, guardian_name, guardian_phone, address, diocese, parish, source, ip_address, academic_year) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        $stmt->execute([
+            $appNumber,
+            !empty($_POST['program_id']) ? (int)$_POST['program_id'] : null,
+            sanitize($_POST['first_name']),
+            sanitize($_POST['middle_name'] ?? ''),
+            sanitize($_POST['last_name']),
+            sanitize($_POST['email']),
+            sanitize($_POST['phone']),
+            sanitize($_POST['gender'] ?? ''),
+            !empty($_POST['date_of_birth']) ? $_POST['date_of_birth'] : null,
+            sanitize($_POST['education_level'] ?? ''),
+            sanitize($_POST['school_name'] ?? ''),
+            sanitize($_POST['guardian_name'] ?? ''),
+            sanitize($_POST['guardian_phone'] ?? ''),
+            sanitize($_POST['address'] ?? ''),
+            sanitize($_POST['diocese'] ?? 'SELVD'),
+            sanitize($_POST['parish'] ?? ''),
+            'website',
+            $_SERVER['REMOTE_ADDR'] ?? '',
+            getSetting('current_academic_year', date('Y').'/'.((int)date('Y')+1)),
+        ]);
+        $formSuccess = "Application submitted successfully! Your application number is <strong>$appNumber</strong>. Please save this number for future reference.";
+    } catch (Exception $e) {
+        $formError = 'An error occurred. Please try again or contact admissions directly.';
+    }
+}
+
+// Fetch programs for dropdown
+try {
+    $programs = db()->query("SELECT id, name, level FROM programs WHERE is_active = 1 ORDER BY name")->fetchAll();
+} catch (Exception $e) {
+    $programs = [];
+}
+
 include 'includes/header.php';
 ?>
 
@@ -108,7 +151,13 @@ include 'includes/header.php';
                         Application <span class="text-primary">Form</span>
                     </h2>
 
-                    <form class="bg-white p-8 rounded-2xl shadow-lg space-y-5" id="admissionForm">
+                    <?php if ($formSuccess): ?>
+                    <div class="bg-green-50 border border-green-200 text-green-700 px-6 py-4 rounded-xl mb-6"><i class="fas fa-check-circle mr-2"></i><?php echo $formSuccess; ?></div>
+                    <?php endif; ?>
+                    <?php if ($formError): ?>
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl mb-6"><i class="fas fa-exclamation-circle mr-2"></i><?php echo $formError; ?></div>
+                    <?php endif; ?>
+                    <form class="bg-white p-8 rounded-2xl shadow-lg space-y-5" id="admissionForm" method="POST" action="/admission">
                         <div class="grid md:grid-cols-2 gap-5">
                             <div>
                                 <label class="block text-sm font-semibold text-secondary mb-1">First Name *</label>
@@ -163,6 +212,7 @@ include 'includes/header.php';
                             <textarea rows="3" class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm" placeholder="Any additional information..."></textarea>
                         </div>
 
+                        <input type="hidden" name="submit_application" value="1">
                         <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white py-3.5 rounded-lg font-bold transition">
                             <i class="fas fa-paper-plane mr-2"></i> Submit Application
                         </button>

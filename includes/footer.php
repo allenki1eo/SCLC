@@ -29,8 +29,12 @@
                         <li><a href="/about" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> About Us</a></li>
                         <li><a href="/programs" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> Academic Programs</a></li>
                         <li><a href="/admission" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> Admissions</a></li>
-                        <li><a href="/campus" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> Campus Life</a></li>
-                        <li><a href="/news" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> News & Events</a></li>
+                        <li><a href="/staff" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> Staff & Faculty</a></li>
+                        <li><a href="/gallery" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> Gallery</a></li>
+                        <li><a href="/events" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> Events</a></li>
+                        <li><a href="/news" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> News</a></li>
+                        <li><a href="/faq" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> FAQ</a></li>
+                        <li><a href="/downloads" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> Downloads</a></li>
                         <li><a href="/contact" class="hover:text-accent transition flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-accent"></i> Contact Us</a></li>
                     </ul>
                 </div>

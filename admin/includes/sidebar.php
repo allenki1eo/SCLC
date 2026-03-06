@@ -88,11 +88,21 @@
             <?php endif; } catch(Exception $e) {} ?>
         </a>
 
-        <p class="text-xs text-gray-500 uppercase tracking-wider mt-5 mb-3 px-3">Settings</p>
+        <p class="text-xs text-gray-500 uppercase tracking-wider mt-5 mb-3 px-3">Resources</p>
 
-        <a href="/admin/pages/settings" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'settings' ? 'bg-primary text-white' : ''; ?>">
-            <i class="fas fa-cog w-5 text-center"></i>
-            <span>Site Settings</span>
+        <a href="/admin/pages/faq" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'faq' ? 'bg-primary text-white' : ''; ?>">
+            <i class="fas fa-question-circle w-5 text-center"></i>
+            <span>FAQ</span>
+        </a>
+
+        <a href="/admin/pages/downloads-manager" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'downloads' ? 'bg-primary text-white' : ''; ?>">
+            <i class="fas fa-download w-5 text-center"></i>
+            <span>Downloads</span>
+        </a>
+
+        <a href="/admin/pages/testimonials" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'testimonials' ? 'bg-primary text-white' : ''; ?>">
+            <i class="fas fa-quote-left w-5 text-center"></i>
+            <span>Testimonials</span>
         </a>
 
         <a href="/admin/pages/partners" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'partners' ? 'bg-primary text-white' : ''; ?>">
@@ -100,9 +110,16 @@
             <span>Partners</span>
         </a>
 
-        <a href="/admin/pages/testimonials" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'testimonials' ? 'bg-primary text-white' : ''; ?>">
-            <i class="fas fa-quote-left w-5 text-center"></i>
-            <span>Testimonials</span>
+        <p class="text-xs text-gray-500 uppercase tracking-wider mt-5 mb-3 px-3">Settings</p>
+
+        <a href="/admin/pages/settings" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'settings' ? 'bg-primary text-white' : ''; ?>">
+            <i class="fas fa-cog w-5 text-center"></i>
+            <span>Site Settings</span>
+        </a>
+
+        <a href="/admin/pages/newsletter" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 hover:bg-white/10 transition <?php echo ($adminPage ?? '') === 'newsletter' ? 'bg-primary text-white' : ''; ?>">
+            <i class="fas fa-envelope-open-text w-5 text-center"></i>
+            <span>Newsletter</span>
         </a>
 
         <?php if (Auth::hasRole(['super_admin', 'admin'])): ?>
